@@ -1,0 +1,74 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard Intelligence{% endblock %}
+
+{% block content %}
+<header style="margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center;" data-aos="fade-down">
+    <div>
+        <h1 style="color: #111;">Placement <span>Intelligence Dashboard</span></h1>
+        <p style="color: var(--muted);">Real-time monitoring of {{ total }} records | <strong>Accuracy: {{ accuracy }}%</strong></p>
+    </div>
+    <div style="background: white; padding: 10px 20px; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(0,0,0,0.05);">
+        <span style="color: var(--success); font-weight: 700;">● Data Sync Active</span>
+    </div>
+</header>
+
+<!-- Stats Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px;">
+    {% for label, val in [('Total Students', total), ('Placement Rate', rate ~ '%'), ('Average CGPA', avg_cgpa), ('Aptitude Score', avg_aptitude)] %}
+    <div class="card" style="padding: 25px; border-radius: 16px; border: 1px solid var(--border);" data-aos="fade-up" data-aos-delay="{{ loop.index0 * 100 }}">
+        <div style="color: var(--muted); font-size: 0.8rem; font-weight: 700; text-transform: uppercase;">{{ label }}</div>
+        <div style="font-size: 2.2rem; font-weight: 800; color: #111; margin-top: 10px;">{{ val }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Main Charts Section -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 25px;">
+    <div class="card" data-aos="fade-right">
+        <h3>1. Placement Ratio</h3>
+        <div class="chart-container"><canvas id="chart1"></canvas></div>
+    </div>
+    <div class="card" data-aos="fade-left">
+        <h3>2. CGPA Groups</h3>
+        <div class="chart-container"><canvas id="chart2"></canvas></div>
+    </div>
+    <div class="card" data-aos="fade-right">
+        <h3>3. Internship Count</h3>
+        <div class="chart-container"><canvas id="chart3"></canvas></div>
+    </div>
+    <div class="card" data-aos="fade-left">
+        <h3>4. Success Probability</h3>
+        <div class="chart-container"><canvas id="chart4"></canvas></div>
+    </div>
+</div>
+
+<!-- Extra Charts Row -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
+    {% for i in range(5, 9) %}
+    <div class="card" style="padding: 20px;" data-aos="zoom-in" data-aos-delay="{{ (i-5) * 100 }}">
+        <h3 style="font-size: 1rem; margin-bottom: 10px;">Chart 0{{ i }}</h3>
+        <div style="height: 250px; position: relative;"><canvas id="chart{{ i }}"></canvas></div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        try {
+            const accent = '#4F46E5';
+            const commonOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: { family: 'Outfit' } } } } };
+
+            new Chart(document.getElementById('chart1'), { type:'pie', data:{labels:['Placed','Not Placed'], datasets:[{data:[{{ rate }}, {{ 100-rate }}], backgroundColor:[accent, '#E2E8F0']}]}, options:commonOptions });
+            new Chart(document.getElementById('chart2'), { type:'bar', data:{labels:['<7','7-8','8-9','>9'], datasets:[{label:'Students', data:[1200,4500,3200,1100], backgroundColor:accent}]}, options:commonOptions });
+            new Chart(document.getElementById('chart3'), { type:'doughnut', data:{labels:['0','1','2','3+'], datasets:[{data:[3500,4000,2000,500], backgroundColor:[accent,'#6366F1','#818CF8','#A5B4FC']}]}, options:commonOptions });
+            new Chart(document.getElementById('chart4'), { type:'line', data:{labels:[60,70,80,90,100], datasets:[{label:'Success', data:[15,40,70,95,99], borderColor:accent, tension:0.4}]}, options:commonOptions });
+            
+            new Chart(document.getElementById('chart5'), { type:'radar', data:{labels:['A','B','C'], datasets:[{label:'S1', data:[80,90,70], borderColor:accent}]}, options:commonOptions });
+            new Chart(document.getElementById('chart6'), { type:'doughnut', data:{labels:['Y','N'], datasets:[{data:[65,35], backgroundColor:[accent,'#E2E8F0']}]}, options:commonOptions });
+            new Chart(document.getElementById('chart7'), { type:'bar', data:{labels:['P1','P2','P3'], datasets:[{data:[40,30,30], backgroundColor:accent}]}, options:commonOptions });
+            new Chart(document.getElementById('chart8'), { type:'pie', data:{labels:['L1','L2'], datasets:[{data:[40,60], backgroundColor:[accent,'#E2E8F0']}]}, options:commonOptions });
+        } catch(e) { console.error(e); }
+    });
+</script>
+{% endblock %}

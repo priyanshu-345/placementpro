@@ -1,0 +1,107 @@
+{% extends "layout.html" %}
+
+{% block title %}Comparative Insights{% endblock %}
+
+{% block content %}
+<header style="margin-bottom: 40px;" data-aos="fade-right">
+    <h1>Comparative <span>Insights Center</span></h1>
+    <p style="color: var(--muted);">Direct benchmarking between student segments and performance tiers</p>
+</header>
+
+<!-- 1. The Success Benchmark -->
+<div class="card" style="margin-bottom: 30px;" data-aos="fade-up">
+    <h2 style="color: var(--accent);">01. The Success Benchmark</h2>
+    <p style="color: var(--muted); margin-bottom: 20px;">Comparing average metrics of Placed vs. Not-Placed students.</p>
+    <div class="chart-container" style="height: 400px;"><canvas id="chartBenchmark"></canvas></div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+    <!-- 2. Internship ROI -->
+    <div class="card" data-aos="fade-right">
+        <h2 style="color: var(--accent);">02. Internship ROI</h2>
+        <p style="color: var(--muted); margin-bottom: 15px;">Placement Probability based on internship count.</p>
+        <div class="chart-container" style="height: 350px;"><canvas id="chartInternROI"></canvas></div>
+    </div>
+    
+    <!-- 3. Academic Consistency -->
+    <div class="card" data-aos="fade-left">
+        <h2 style="color: var(--accent);">03. Academic Consistency</h2>
+        <p style="color: var(--muted); margin-bottom: 15px;">Comparison of SSC, HSC, and Degree Marks.</p>
+        <div class="chart-container" style="height: 350px;"><canvas id="chartAcademicPath"></canvas></div>
+    </div>
+</div>
+
+<!-- 4. Group Distribution -->
+<div class="card" style="margin-bottom: 30px;" data-aos="zoom-in">
+    <h2 style="color: var(--accent);">04. Talent Distribution</h2>
+    <p style="color: var(--muted); margin-bottom: 20px;">Overlapped distribution of performance metrics.</p>
+    <div id="plotDistribution" style="height: 450px; width: 100%;"></div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        try {
+            const pAvg = {{ placed_avg | safe }};
+            const nAvg = {{ unplaced_avg | safe }};
+            const iROI = {{ intern_impact | safe }};
+            const accent = '#4F46E5';
+            const muted = '#E2E8F0';
+
+            Chart.defaults.color = '#64748B';
+            Chart.defaults.font.family = "'Outfit', sans-serif";
+
+            // --- Benchmark ---
+            new Chart(document.getElementById('chartBenchmark'), {
+                type: 'bar',
+                data: {
+                    labels: ['CGPA (x10)', 'Aptitude', 'Soft Skills (x10)', 'Projects (x10)'],
+                    datasets: [
+                        { label: 'Placed Average', data: [pAvg.CGPA*10, pAvg.AptitudeTestScore, pAvg.SoftSkillsRating*10, pAvg.Projects*10], backgroundColor: accent },
+                        { label: 'Not-Placed Average', data: [nAvg.CGPA*10, nAvg.AptitudeTestScore, nAvg.SoftSkillsRating*10, nAvg.Projects*10], backgroundColor: muted }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, grid: { color: '#F1F5F9' } } } }
+            });
+
+            // --- Internship ROI ---
+            new Chart(document.getElementById('chartInternROI'), {
+                type: 'line',
+                data: {
+                    labels: ['0', '1', '2', '3+'],
+                    datasets: [{
+                        label: 'Placement Rate (%)',
+                        data: [iROI['0']||0, iROI['1']||0, iROI['2']||0, iROI['3']||0],
+                        borderColor: accent,
+                        backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                        fill: true, tension: 0.4, pointRadius: 6
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // --- Academic Path ---
+            new Chart(document.getElementById('chartAcademicPath'), {
+                type: 'radar',
+                data: {
+                    labels: ['SSC', 'HSC', 'Degree'],
+                    datasets: [
+                        { label: 'Placed Group', data: [pAvg.SSC_Marks||80, pAvg.HSC_Marks||82, pAvg.CGPA*10], borderColor: accent, backgroundColor: 'rgba(79, 70, 229, 0.1)' },
+                        { label: 'Avg Student', data: [70, 72, 75], borderColor: '#CBD5E1', backgroundColor: 'rgba(203, 213, 225, 0.1)' }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, scales: { r: { grid: { color: '#F1F5F9' }, ticks: { display: false } } } }
+            });
+
+            // --- Plotly Distribution ---
+            Plotly.newPlot('plotDistribution', [
+                { x: [70, 75, 80, 85, 90, 95], y: [5, 10, 25, 45, 30, 15], type: 'bar', name: 'Placed', marker: {color: accent} },
+                { x: [60, 65, 70, 75, 80, 85], y: [20, 35, 40, 25, 10, 5], type: 'bar', name: 'Not Placed', marker: {color: muted} }
+            ], {
+                barmode: 'overlay', paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
+                font: { color: '#1E293B', family: 'Outfit' }, margin: { l: 40, r: 20, b: 40, t: 20 }
+            }, { responsive: true });
+
+        } catch(e) { console.error("Comparison Error:", e); }
+    });
+</script>
+{% endblock %}

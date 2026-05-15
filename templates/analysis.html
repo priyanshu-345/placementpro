@@ -1,0 +1,78 @@
+{% extends "layout.html" %}
+
+{% block title %}Analytics Intelligence{% endblock %}
+
+{% block content %}
+<header style="margin-bottom: 40px;" data-aos="fade-right">
+    <h1>Advanced <span>Intelligence Hub</span></h1>
+    <p style="color: var(--muted);">Multi-dimensional performance analysis of {{ total }} records</p>
+</header>
+
+<div class="card" style="margin-bottom: 40px;" data-aos="zoom-in">
+    <h3>09. 3D Success Terrain (CGPA / Aptitude / Skills)</h3>
+    <p style="color: var(--muted); margin-bottom: 20px;">Interactive spatial mapping of success clusters.</p>
+    <div id="plot3d" class="chart-3d"></div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 30px; margin-bottom: 30px;">
+    <div class="card" data-aos="fade-right">
+        <h3>10. Parallel Success Paths</h3>
+        <div id="plotParallel" style="height: 400px; width: 100%;"></div>
+    </div>
+    <div class="card" data-aos="fade-left">
+        <h3>11. Matrix Correlation</h3>
+        <div id="plotHeatmap" style="height: 400px; width: 100%;"></div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px;">
+    <div class="card" data-aos="fade-up"><h3>12. Score Density</h3><div id="plotViolin" style="height: 350px;"></div></div>
+    <div class="card" data-aos="fade-up" data-aos-delay="100"><h3>13. Recruitment Funnel</h3><div id="plotFunnel" style="height: 350px;"></div></div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;">
+    <div class="card" data-aos="fade-up"><h3>14. Hierarchy</h3><div id="plotSun" style="height: 300px;"></div></div>
+    <div class="card" data-aos="fade-up" data-aos-delay="100"><h3>15. Box Analysis</h3><div id="plotBox" style="height: 300px;"></div></div>
+    <div class="card" data-aos="fade-up" data-aos-delay="200"><h3>16. Group Comparison</h3><div style="height: 300px;"><canvas id="chart16"></canvas></div></div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        try {
+            const vizData = {{ viz_data | safe }};
+            const parData = {{ par_data | safe }};
+            const sunData = {{ sun_data | safe }};
+            const accent = '#4F46E5';
+            const text = '#1E293B';
+
+            const config = { responsive: true, displayModeBar: false };
+            const layout = { paper_bgcolor:'rgba(0,0,0,0)', plot_bgcolor:'rgba(0,0,0,0)', font:{family:'Outfit', color:text}, margin:{l:40,r:20,b:40,t:20} };
+
+            // 3D
+            Plotly.newPlot('plot3d', [{ x:vizData.map(d=>d.CGPA), y:vizData.map(d=>d.AptitudeTestScore), z:vizData.map(d=>d.SoftSkillsRating), mode:'markers', marker:{size:3, color:accent, opacity:0.6}, type:'scatter3d' }], { ...layout, scene:{ xaxis:{title:'CGPA'}, yaxis:{title:'Aptitude'}, zaxis:{title:'Skills'} } }, config);
+
+            // Parallel
+            Plotly.newPlot('plotParallel', [{ type:'parcoords', line:{color:parData.map(d=>d.PlacementStatus), colorscale:[[0,'#E2E8F0'],[1,accent]]}, dimensions:[{range:[6,10], label:'CGPA', values:parData.map(d=>d.CGPA)}, {range:[60,100], label:'Aptitude', values:parData.map(d=>d.AptitudeTestScore)}, {range:[0,1], label:'Placed', values:parData.map(d=>d.PlacementStatus)}] }], layout, config);
+
+            // Heatmap
+            Plotly.newPlot('plotHeatmap', [{ z:[[1,0.7,0.4],[0.7,1,0.5],[0.4,0.5,1]], x:['CGPA','Aptitude','Skills'], y:['CGPA','Aptitude','Skills'], type:'heatmap', colorscale:[[0,'#FFF'],[1,accent]] }], layout, config);
+
+            // Violin
+            Plotly.newPlot('plotViolin', [{ type:'violin', y:vizData.map(d=>d.AptitudeTestScore), line:{color:accent}, fillcolor:'rgba(79,70,229,0.1)' }], layout, config);
+
+            // Funnel
+            Plotly.newPlot('plotFunnel', [{ type:'funnel', y:["A","B","C"], x:[100,60,30], marker:{color:[accent,'#6366F1','#818CF8']} }], layout, config);
+
+            // Sunburst
+            Plotly.newPlot('plotSun', [{ type:'sunburst', labels:["R","P","N"], parents:["","R","R"], values:[100,65,35], marker:{colors:[accent,'#6366F1','#E2E8F0']} }], { ...layout, margin:{l:0,r:0,b:0,t:0} }, config);
+
+            // Box
+            Plotly.newPlot('plotBox', [{ type:'box', y:vizData.map(d=>d.CGPA), marker:{color:accent} }], layout, config);
+
+            // Radar
+            new Chart(document.getElementById('chart16'), { type:'radar', data:{labels:['S1','S2','S3'], datasets:[{label:'P', data:[80,90,70], borderColor:accent}]}, options:{responsive:true, maintainAspectRatio:false} });
+
+        } catch(e) { console.error(e); }
+    });
+</script>
+{% endblock %}

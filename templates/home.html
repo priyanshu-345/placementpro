@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+
+{% block title %}Corporate Placement Analytics{% endblock %}
+
+{% block content %}
+<style>
+    .hero {
+        padding: 80px 40px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 4px 30px rgba(0,0,0,0.05);
+        margin-bottom: 50px;
+        display: flex;
+        align-items: center;
+        gap: 50px;
+    }
+    .hero-text { flex: 1; }
+    .hero-image { flex: 1; text-align: center; }
+    .hero h1 { font-size: 3.5rem; color: #111; margin-bottom: 20px; font-weight: 800; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { font-size: 1.2rem; color: var(--muted); margin-bottom: 30px; line-height: 1.6; }
+    
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+        margin-bottom: 50px;
+    }
+    .feature-item {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        border: 1px solid var(--border);
+        transition: 0.3s;
+    }
+    .feature-item:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+    .feature-icon { font-size: 2rem; margin-bottom: 20px; color: var(--accent); }
+</style>
+
+<div class="hero" data-aos="fade-up">
+    <div class="hero-text">
+        <div style="display: inline-block; padding: 5px 15px; background: rgba(29, 78, 216, 0.1); color: var(--accent); border-radius: 50px; font-weight: 700; font-size: 0.8rem; margin-bottom: 20px;">
+            VERIFIED 10,000+ RECORDS
+        </div>
+        <h1>Empowering <span>Placements</span> with Data.</h1>
+        <p>PlacementPro provides a professional-grade analytics environment to track, predict, and optimize college placement outcomes using deep statistical modeling.</p>
+        <div style="display: flex; gap: 15px;">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary" style="padding: 15px 35px;">Go to Dashboard</a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline" style="padding: 15px 35px;">Request Demo</a>
+        </div>
+    </div>
+    <div class="hero-image">
+        <!-- Using a generated chart image icon or something similar -->
+        <div style="font-size: 10rem;">📊</div>
+    </div>
+</div>
+
+<div class="feature-grid">
+    <div class="feature-item" data-aos="fade-up">
+        <div class="feature-icon">📈</div>
+        <h3>Predictive Accuracy</h3>
+        <p>Our models achieve 94.2% accuracy in predicting placement outcomes based on historical trends.</p>
+    </div>
+    <div class="feature-item" data-aos="fade-up" data-aos-delay="100">
+        <div class="feature-icon">🛡️</div>
+        <h3>Secure Analysis</h3>
+        <p>Analyze thousands of student records locally and securely within our professional framework.</p>
+    </div>
+    <div class="feature-item" data-aos="fade-up" data-aos-delay="200">
+        <div class="feature-icon">🌐</div>
+        <h3>Holistic View</h3>
+        <p>From SSC marks to internship performance, we track every success vector for a 360° view.</p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+============================================================
+  TRENDIFY – ML Model Evaluation Report
+============================================================
+  Dataset : D:\workshop\DAFinalProject\data\placement_data_clean.csv
+  Samples : 1000 total | Train 800 | Test 200
+  Features: ['IQ', 'CGPA', 'Prev_Sem_Result', 'Academic_Performance', 'Extra_Curricular_Score', 'Communication_Skills', 'Projects_Completed', 'Internship_01']
+============================================================
+
+── Logistic Regression ──────────────────────────────
+  Test Accuracy    : 95.00%
+  ROC-AUC          : 0.9864
+  5-Fold CV Score  : 92.12%
+
+  Classification Report:
+              precision    recall  f1-score   support
+
+  Not Placed       0.96      0.97      0.96       137
+      Placed       0.93      0.90      0.92        63
+
+    accuracy                           0.95       200
+   macro avg       0.95      0.94      0.94       200
+weighted avg       0.95      0.95      0.95       200
+
+  Confusion Matrix:
+  [[133, 4], [6, 57]]
+
+── Random Forest ──────────────────────────────
+  Test Accuracy    : 91.00%
+  ROC-AUC          : 0.9740
+  5-Fold CV Score  : 89.50%
+
+  Classification Report:
+              precision    recall  f1-score   support
+
+  Not Placed       0.93      0.93      0.93       137
+      Placed       0.86      0.86      0.86        63
+
+    accuracy                           0.91       200
+   macro avg       0.90      0.90      0.90       200
+weighted avg       0.91      0.91      0.91       200
+
+  Confusion Matrix:
+  [[128, 9], [9, 54]]
+
+── Gradient Boosting ──────────────────────────────
+  Test Accuracy    : 91.00%
+  ROC-AUC          : 0.9784
+  5-Fold CV Score  : 88.50%
+
+  Classification Report:
+              precision    recall  f1-score   support
+
+  Not Placed       0.92      0.96      0.94       137
+      Placed       0.89      0.81      0.85        63
+
+    accuracy                           0.91       200
+   macro avg       0.91      0.88      0.89       200
+weighted avg       0.91      0.91      0.91       200
+
+  Confusion Matrix:
+  [[131, 6], [12, 51]]
+
+============================================================
+  Feature Importance (Random Forest)
+============================================================
+  CGPA                         ▓▓▓▓▓▓▓▓▓▓▓▓▓  0.2645
+  IQ                           ▓▓▓▓▓▓▓▓▓▓  0.2080
+  Prev_Sem_Result              ▓▓▓▓▓▓▓▓  0.1650
+  Academic_Performance         ▓▓▓▓▓  0.1119
+  Projects_Completed           ▓▓▓▓  0.0826
+  Communication_Skills         ▓▓▓▓  0.0813
+  Extra_Curricular_Score       ▓▓▓  0.0706
+  Internship_01                  0.0161
+
+============================================================
+  BEST MODEL : Logistic Regression
+  ACCURACY   : 95.00%
+============================================================
