@@ -6,7 +6,9 @@ import json
 app = Flask(__name__)
 app.secret_key = 'trendify_pro_secure_key_123'
 
-DATA_FILE = r'C:\Users\hp\Desktop\DAFinalProject\DAFinalProject\data\placementdata.csv'
+# Dynamic path for deployment
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_FILE = os.path.join(BASE_DIR, 'data', 'placementdata.csv')
 
 # Ensure data exists
 def ensure_data():
